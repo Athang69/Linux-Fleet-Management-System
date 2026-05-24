@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files:
+  - /etc/prometheus/alert_rules.yml
+
+scrape_configs:
+  - job_name: 'fleet-agents'
+    http_sd_configs:
+      - url: http://backend:8080/api/v1/internal/prometheus-targets
+        refresh_interval: 30s
+
+  - job_name: 'fleet-backend'
+    static_configs:
+      - targets: ['backend:8080']
+    metrics_path: /metrics

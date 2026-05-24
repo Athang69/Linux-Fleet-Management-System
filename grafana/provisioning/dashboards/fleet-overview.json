@@ -1,0 +1,87 @@
+{
+  "uid": "fleet-overview",
+  "title": "Fleet Overview",
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "hostname",
+        "type": "query",
+        "query": "label_values(node_boot_time_seconds, hostname)",
+        "refresh": 1,
+        "includeAll": true
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Total Nodes",
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 4 },
+      "targets": [{ "expr": "count(node_boot_time_seconds)" }]
+    },
+    {
+      "type": "stat",
+      "title": "Online Nodes",
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 4 },
+      "targets": [{ "expr": "count(up{job=\"fleet-agents\"} == 1)" }]
+    },
+    {
+      "type": "stat",
+      "title": "Avg CPU %",
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 4 },
+      "targets": [{ "expr": "avg(100 - (avg by(instance)(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100))" }]
+    },
+    {
+      "type": "stat",
+      "title": "Avg Memory %",
+      "gridPos": { "x": 12, "y": 0, "w": 4, "h": 4 },
+      "targets": [{ "expr": "avg((1 - node_memory_MemAvailable_bytes/node_memory_MemTotal_bytes) * 100)" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU Usage (%) per Node",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "targets": [{
+        "expr": "100 - (avg by(instance, hostname)(rate(node_cpu_seconds_total{mode=\"idle\", hostname=~\"$hostname\"}[5m])) * 100)",
+        "legendFormat": "{{hostname}}"
+      }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Memory Usage (%) per Node",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "targets": [{
+        "expr": "(1 - node_memory_MemAvailable_bytes{hostname=~\"$hostname\"}/node_memory_MemTotal_bytes{hostname=~\"$hostname\"}) * 100",
+        "legendFormat": "{{hostname}}"
+      }]
+    },
+    {
+      "type": "table",
+      "title": "Top 10 Nodes by CPU",
+      "gridPos": { "x": 0, "y": 12, "w": 8, "h": 8 },
+      "targets": [{ "expr": "topk(10, 100 - (avg by(hostname)(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100))", "format": "table" }]
+    },
+    {
+      "type": "table",
+      "title": "Top 10 Nodes by Memory",
+      "gridPos": { "x": 8, "y": 12, "w": 8, "h": 8 },
+      "targets": [{ "expr": "topk(10, (1 - node_memory_MemAvailable_bytes/node_memory_MemTotal_bytes) * 100)", "format": "table" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Network RX/TX Rate per Node",
+      "gridPos": { "x": 16, "y": 12, "w": 8, "h": 8 },
+      "targets": [
+        { "expr": "rate(node_network_receive_bytes_total{hostname=~\"$hostname\"}[5m])", "legendFormat": "{{hostname}} RX" },
+        { "expr": "rate(node_network_transmit_bytes_total{hostname=~\"$hostname\"}[5m])", "legendFormat": "{{hostname}} TX" }
+      ]
+    },
+    {
+      "type": "alertlist",
+      "title": "Active Alerts",
+      "gridPos": { "x": 0, "y": 20, "w": 24, "h": 8 }
+    }
+  ]
+}

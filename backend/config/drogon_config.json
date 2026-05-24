@@ -1,0 +1,37 @@
+{
+    "listeners": [
+        {
+            "address": "0.0.0.0",
+            "port": 8080,
+            "https": false
+        }
+    ],
+    "app": {
+        "threads_num": 0,
+        "enable_session": false,
+        "document_root": "./html",
+        "client_max_body_size": "2M",
+        "max_connections": 100000,
+        "max_connections_per_ip": 0,
+        "load_dynamic_views": false,
+        "dynamic_views_path": [
+            "./views"
+        ],
+        "log": {
+            "log_path": "./",
+            "logfile_base_name": "drogon",
+            "log_size_limit": 100000000,
+            "log_level": "DEBUG"
+        },
+        "run_as_daemon": false,
+        "relaunch_on_error": false,
+        "use_sendfile": true,
+        "use_gzip": true,
+        "static_files_cache_time": 5,
+        "idle_connection_timeout": 60,
+        "server_header_field": "",
+        "enable_server_header": true,
+        "enable_brotli": true,
+        "max_connection_num_per_ip": 0
+    }
+}
